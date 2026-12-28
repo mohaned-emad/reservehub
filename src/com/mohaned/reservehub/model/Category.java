@@ -14,7 +14,7 @@ public class Category {
 
     public Category(long id, String name, String description) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID cannot be negative");
+            throw new IllegalArgumentException("Category ID must be positive");
         }
         this.id = id;
         setName(name);
@@ -26,7 +26,7 @@ public class Category {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name cannot be null or empty");
         }
-        this.name = name;
+        this.name = name.strip();
     }
 
     public void setDescription(String description) {

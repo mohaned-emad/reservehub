@@ -11,7 +11,9 @@ public class BookingPolicy {
             Resource resource,
             int attendees
     ) {
-        return isUserEligible(user) && attendees <= MAX_ATTENDEES && isResourceEligible(resource, attendees);
+        return isUserEligible(user)
+                && attendees <= MAX_ATTENDEES
+                && isResourceEligible(resource, attendees);
     }
 
     private boolean isUserEligible(User user) {
@@ -19,8 +21,6 @@ public class BookingPolicy {
     }
 
     private boolean isResourceEligible(Resource resource, int attendees) {
-        return resource.canAccommodate(attendees);
+        return resource != null && resource.canAccommodate(attendees);
     }
-
-
 }
