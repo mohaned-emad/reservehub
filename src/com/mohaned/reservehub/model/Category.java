@@ -1,6 +1,5 @@
 package com.mohaned.reservehub.model;
 
-import java.net.PortUnreachableException;
 import java.util.Objects;
 
 public class Category {
@@ -9,18 +8,12 @@ public class Category {
     private String description;
     private boolean active;
 
-    public Category(long id, String name){
-        if (id < 0) {
-            throw new IllegalArgumentException("ID cannot be negative");
-        }
-        this.id = id;
-        setName(name);
-        description = null;
-        this.active = true;
+    public Category(long id, String name) {
+        this(id, name, null);
     }
 
     public Category(long id, String name, String description) {
-        if (id < 0) {
+        if (id <= 0) {
             throw new IllegalArgumentException("ID cannot be negative");
         }
         this.id = id;
@@ -56,11 +49,11 @@ public class Category {
         return active;
     }
 
-    public void activate(){
+    public void activate() {
         this.active = true;
     }
 
-    public void deactivate(){
+    public void deactivate() {
         this.active = false;
     }
 
