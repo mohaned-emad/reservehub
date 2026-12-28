@@ -3,6 +3,7 @@ package com.mohaned.reservehub;
 import com.mohaned.reservehub.model.Booking;
 import com.mohaned.reservehub.model.Resource;
 import com.mohaned.reservehub.model.User;
+import com.mohaned.reservehub.model.Category;
 
 public class Main {
 
@@ -14,10 +15,17 @@ public class Main {
                 "  Mohaned@Example.COM "
         );
 
+        Category category = new Category(
+                1L,
+                "Laboratories",
+                "University laboratories"
+        );
+
         Resource resource = new Resource(
                 1L,
                 "Computer Laboratory",
-                30
+                30,
+                category
         );
 
         Booking booking = new Booking(

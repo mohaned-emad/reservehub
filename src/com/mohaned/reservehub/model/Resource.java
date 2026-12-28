@@ -9,7 +9,7 @@ public class Resource {
 
     public Resource(long id, String name, int capacity, Category category) {
         if (id <= 0) {
-            throw new IllegalArgumentException("Invalid User ID");
+            throw new IllegalArgumentException("Resource ID must be positive");
         }
 
         this.id = id;
@@ -20,13 +20,13 @@ public class Resource {
     }
 
     public void setName(String name) {
-        if(name == null || name.isBlank())
+        if (name == null || name.isBlank())
             throw new IllegalArgumentException("Name is required");
         this.name = name.strip();
     }
 
     public void setCapacity(int capacity) {
-        if(capacity <= 0)
+        if (capacity <= 0)
             throw new IllegalArgumentException("Invalid Capacity");
 
         this.capacity = capacity;
@@ -48,11 +48,11 @@ public class Resource {
         return active;
     }
 
-    public void activate(){
+    public void activate() {
         this.active = true;
     }
 
-    public void deactivate(){
+    public void deactivate() {
         this.active = false;
     }
 
@@ -61,14 +61,26 @@ public class Resource {
     }
 
     public void changeCategory(Category category) {
-        if (category == null || !category.isActive())
-            throw new IllegalArgumentException("Category cannot be null");
+
+        if (category == null) {
+            throw new IllegalArgumentException(
+                    "Category is required"
+            );
+        }
+
+        if (!category.isActive()) {
+            throw new IllegalArgumentException(
+                    "Cannot assign an inactive category"
+            );
+        }
+
         this.category = category;
     }
 
     public boolean canAccommodate(int attendees) {
 
         return active
+                && category.isActive()
                 && attendees > 0
                 && attendees <= capacity;
     }
