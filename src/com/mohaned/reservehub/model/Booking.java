@@ -43,9 +43,6 @@ public class Booking {
             );
         }
 
-        if (resource.getCategory() == null || !resource.getCategory().isActive())
-            throw new IllegalArgumentException("Resource category cannot be null");
-
         this.id = id;
 
         this.attendees = attendees;
@@ -81,10 +78,6 @@ public class Booking {
             );
         }
 
-        if (!status.equals("COMPLETED")) {
-            throw new IllegalArgumentException("Booking is already completed");
-        }
-
         if (!user.isActive()
                 || !resource.canAccommodate(attendees)) {
             throw new IllegalStateException(
@@ -112,7 +105,7 @@ public class Booking {
         this.status = "CANCELLED";
     }
 
-    public void completed() {
+    public void complete() {
         if (!status.equals("CONFIRMED")) {
             throw new IllegalStateException(
                     "Only confirmed bookings can be completed"
