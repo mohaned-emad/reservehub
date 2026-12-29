@@ -21,8 +21,6 @@ public final class BookingRepository extends InMemoryRepository<Booking, Long> {
     public Map<Long, List<Booking>> groupByUserId() {
         Map<Long, List<Booking>> groups = new HashMap<>();
         for (Booking booking : findAll()) {
-            if (booking == null || booking.getUser() == null)
-                continue;
             Long id = booking.getUser().getId();
             groups.computeIfAbsent(id, k -> new ArrayList<>()).add(booking);
         }
