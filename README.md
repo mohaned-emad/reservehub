@@ -15,6 +15,20 @@ with a planned migration to Spring Boot.
 
 ## Features
 
+### In-Memory Persistence
+
+- Generic repository abstraction.
+- LinkedHashMap-backed entity storage.
+- CRUD operations with generic identifiers.
+- Optional-based entity retrieval.
+- Secondary email indexing.
+- Email uniqueness enforcement.
+- Resource filtering by capacity and category.
+- Multi-field resource sorting.
+- Booking history retrieval.
+- Booking aggregation by user.
+- Booking statistics by status.
+
 ### Domain Models
 
 - User management
@@ -49,15 +63,28 @@ with a planned migration to Spring Boot.
 ## Project Structure
 
 ```text
-src/com/mohaned/reservehub/
-├── Main.java
-├── model/
-│   ├── User.java
-│   ├── Resource.java
-│   ├── Category.java
-│   └── Booking.java
-└── policy/
-    └── BookingPolicy.java
+reservehub/
+├── checks/
+│   ├── Chapter2Checks.java
+│   └── EmailIndexChecks.java
+├── src/com/mohaned/reservehub/
+│   ├── Main.java
+│   ├── model/
+│   │   ├── User.java
+│   │   ├── Resource.java
+│   │   ├── Category.java
+│   │   └── Booking.java
+│   ├── policy/
+│   │   └── BookingPolicy.java
+│   └── repository/
+│       ├── Repository.java
+│       ├── InMemoryRepository.java
+│       ├── UserRepository.java
+│       ├── ResourceRepository.java
+│       ├── CategoryRepository.java
+│       └── BookingRepository.java
+├── .gitignore
+└── README.md
 ```
 
 ## Booking Lifecycle
@@ -83,6 +110,33 @@ stateDiagram-v2
 - Only pending bookings can be confirmed.
 - Completed bookings cannot be cancelled.
 - Cancelled bookings cannot be completed.
+
+## Testing
+
+The project includes 37 automated checks covering repository
+operations, domain constraints and email index consistency.
+
+### Compile source code and checks
+
+```powershell
+$files = Get-ChildItem -Path src,checks -Recurse -Filter *.java
+javac -d out $files.FullName
+```
+
+### Run checks
+
+```powershell
+java -cp out Chapter2Checks
+java -cp out EmailIndexChecks
+```
+
+### Test coverage
+
+| Test suite | Checks |
+|---|---:|
+| Repository and domain validation | 27 |
+| Email index consistency | 10 |
+| Total | 37 |
 
 ## Getting Started
 
@@ -110,16 +164,24 @@ java -cp out com.mohaned.reservehub.Main
 
 - [x] Core domain models
 - [x] Booking eligibility policy
-- [ ] In-memory repositories
-- [ ] Java collections and generics
+- [x] Java collections and generics
+- [x] Generic repository abstraction
+- [x] In-memory repositories
+- [x] Secondary email indexing
+- [x] Booking aggregation queries
+- [x] Initial automated checks
+- [ ] Modern Java and Stream API
+- [ ] Custom exception handling
+- [ ] Date and time management
 - [ ] Service layer
+- [ ] SOLID principles and design patterns
 - [ ] Spring Boot integration
 - [ ] REST API development
 - [ ] PostgreSQL integration
 - [ ] Authentication and authorization
 - [ ] Concurrent booking protection
 - [ ] Redis caching
-- [ ] Automated testing
+- [ ] JUnit and integration testing
 - [ ] API documentation
 - [ ] Docker deployment
 - [ ] CI/CD pipeline
