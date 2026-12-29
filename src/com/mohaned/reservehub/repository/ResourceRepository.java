@@ -15,7 +15,7 @@ public final class ResourceRepository extends InMemoryRepository<Resource, Long>
         List<Resource> matches = new ArrayList<>();
 
         if (attendees <= 0)
-            return matches;
+            return List.of();
 
         for (Resource resource : findAll()) {
             if (resource.canAccommodate(attendees))
@@ -25,7 +25,7 @@ public final class ResourceRepository extends InMemoryRepository<Resource, Long>
         return List.copyOf(matches);
     }
 
-    public List<Resource> findByCategoryId(Long categoryId) {
+    public List<Resource> findByCategoryId(long categoryId) {
         List<Resource> matches = new ArrayList<>();
         for (Resource resource : findAll()){
             if (resource.getCategory().getId() == categoryId)
