@@ -7,21 +7,30 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class ResourceRepository extends InMemoryRepository<Resource, Long> {
-    public ResourceRepository(){
+    public ResourceRepository() {
         super(Resource::getId);
     }
 
-    public List<Resource> findSuitable(int attendees){
+    public List<Resource> findSuitable(int attendees) {
         List<Resource> matches = new ArrayList<>();
 
-        if(attendees <= 0)
+        if (attendees <= 0)
             return matches;
 
-        for(Resource resource : findAll()){
-            if(resource.canAccommodate(attendees))
+        for (Resource resource : findAll()) {
+            if (resource.canAccommodate(attendees))
                 matches.add(resource);
         }
         matches.sort(Comparator.comparingInt(Resource::getCapacity).thenComparingLong(Resource::getId));
+        return List.copyOf(matches);
+    }
+
+    public List<Resource> findByCategoryId(Long categoryId) {
+        List<Resource> matches = new ArrayList<>();
+        for (Resource resource : findAll()){
+            if (resource.getCategory().getId() == categoryId)
+                matches.add(resource);
+        }
         return List.copyOf(matches);
     }
 }
