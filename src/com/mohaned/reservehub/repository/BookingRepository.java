@@ -1,8 +1,11 @@
 package com.mohaned.reservehub.repository;
 
+import com.mohaned.reservehub.dto.BookingSummary;
 import com.mohaned.reservehub.model.Booking;
 import com.mohaned.reservehub.model.BookingStatus;
 import com.mohaned.reservehub.model.TimeSlot;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -41,6 +44,31 @@ public final class BookingRepository extends InMemoryRepository<Booking, Long> {
                 .filter(booking -> booking.getStatus() == BookingStatus.CONFIRMED)
                 .mapToLong(Booking::getAttendees)
                 .sum();
+    }
+
+    public List<BookingSummary> findSummaryByUserId(long userId) {
+        return findByUserId(userId).stream()
+                .map(this::toSummary)
+                .toList();
+    }
+
+    private BookingSummary toSummary(Booking booking){
+        return new BookingSummary(
+                booking.getId(),
+                booking.getResource().getName(),
+                booking.getStatus(),
+                booking.getSlot().duration().toMinutes()
+        );
+    }
+
+    public Map<Long, Long> confirmedAttendeesByResource(){
+        return Map.copyOf(
+                findAll().stream()
+                .filter(booking -> booking.getStatus() == BookingStatus.CONFIRMED)
+                .collect(Collectors.groupingBy(
+                        booking -> booking.getResource().getId(),
+                        Collectors.summingLong(Booking::getId)
+                )));
     }
 
     // A read-only check. Atomic reservation enforcement comes later.
