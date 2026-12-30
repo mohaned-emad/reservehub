@@ -43,3 +43,4 @@ Desktop.ini
 # Temporary files
 *.tmp
 *.bak
+/repo_bundle.txt
