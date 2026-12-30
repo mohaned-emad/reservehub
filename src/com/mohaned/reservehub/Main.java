@@ -4,6 +4,8 @@ import com.mohaned.reservehub.model.Booking;
 import com.mohaned.reservehub.model.Resource;
 import com.mohaned.reservehub.model.User;
 import com.mohaned.reservehub.model.Category;
+import com.mohaned.reservehub.model.TimeSlot;
+import java.time.Instant;
 
 public class Main {
 
@@ -32,7 +34,9 @@ public class Main {
                 1L,
                 user,
                 resource,
-                15
+                15,
+                new TimeSlot(Instant.parse("2030-01-15T08:00:00Z"),
+                        Instant.parse("2030-01-15T09:00:00Z"))
         );
 
         System.out.println(user);
