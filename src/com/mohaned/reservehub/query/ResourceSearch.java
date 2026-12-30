@@ -33,7 +33,7 @@ public final class ResourceSearch {
                 .map(booking -> booking.getResource().getId())
                 .collect(Collectors.toSet());
 
-        return resourceRepository.findSuitable(attendees)
+        return resourceRepository.findAll()
                 .stream()
                 .filter(resource -> resource.canAccommodate(attendees))
                 .filter(resource -> !blockedIds.contains(resource.getId()))

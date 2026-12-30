@@ -46,7 +46,7 @@ public final class BookingRepository extends InMemoryRepository<Booking, Long> {
                 .sum();
     }
 
-    public List<BookingSummary> findSummaryByUserId(long userId) {
+    public List<BookingSummary> findSummariesByUserId(long userId) {
         return findByUserId(userId).stream()
                 .map(this::toSummary)
                 .toList();
@@ -67,7 +67,7 @@ public final class BookingRepository extends InMemoryRepository<Booking, Long> {
                 .filter(booking -> booking.getStatus() == BookingStatus.CONFIRMED)
                 .collect(Collectors.groupingBy(
                         booking -> booking.getResource().getId(),
-                        Collectors.summingLong(Booking::getId)
+                        Collectors.summingLong(Booking::getAttendees)
                 )));
     }
 
