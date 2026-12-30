@@ -1,5 +1,6 @@
 package com.mohaned.reservehub.model;
 
+import com.mohaned.reservehub.exception.InvalidBookingStateException;
 import java.util.Objects;
 
 public class Booking {
@@ -12,13 +13,15 @@ public class Booking {
 
     private final int attendees;
 
-    private String status;
+    private final TimeSlot slot;
+    private BookingStatus status;
 
     public Booking(
             long id,
             User user,
             Resource resource,
-            int attendees
+            int attendees,
+            TimeSlot slot
     ) {
 
         if (id <= 0) {
@@ -47,7 +50,8 @@ public class Booking {
 
         this.attendees = attendees;
 
-        this.status = "PENDING";
+        this.slot = Objects.requireNonNull(slot);
+        this.status = BookingStatus.PENDING;
     }
 
     public long getId() {
@@ -66,53 +70,37 @@ public class Booking {
         return attendees;
     }
 
-    public String getStatus() {
+    public TimeSlot getSlot() {
+        return slot;
+    }
+
+    public BookingStatus getStatus() {
         return status;
     }
 
     public void confirm() {
 
-        if (!status.equals("PENDING")) {
-            throw new IllegalStateException(
-                    "Only pending bookings can be confirmed"
-            );
+        if (status != BookingStatus.PENDING) {
+            throw new InvalidBookingStateException(status, BookingStatus.CONFIRMED);
         }
-
-        if (!user.isActive()
-                || !resource.canAccommodate(attendees)) {
-            throw new IllegalStateException(
-                    "Booking is no longer eligible"
-            );
+        if (!user.isActive() || !resource.canAccommodate(attendees)) {
+            throw new IllegalStateException("Booking is no longer eligible");
         }
-
-        this.status = "CONFIRMED";
+        status = BookingStatus.CONFIRMED;
     }
 
     public void cancel() {
-
-        if (status.equals("CANCELLED")) {
-            throw new IllegalStateException(
-                    "Booking is already cancelled"
-            );
+        if (status != BookingStatus.PENDING && status != BookingStatus.CONFIRMED) {
+            throw new InvalidBookingStateException(status, BookingStatus.CANCELLED);
         }
-
-        if (status.equals("COMPLETED")) {
-            throw new IllegalStateException(
-                    "Booking is already completed"
-            );
-        }
-
-        this.status = "CANCELLED";
+        status = BookingStatus.CANCELLED;
     }
 
     public void complete() {
-        if (!status.equals("CONFIRMED")) {
-            throw new IllegalStateException(
-                    "Only confirmed bookings can be completed"
-            );
+        if (status != BookingStatus.CONFIRMED) {
+            throw new InvalidBookingStateException(status, BookingStatus.COMPLETED);
         }
-
-        this.status = "COMPLETED";
+        status = BookingStatus.COMPLETED;
     }
 
     @Override
@@ -122,6 +110,7 @@ public class Booking {
                 "id=" + id +
                 ", user='" + user.getName() + '\'' +
                 ", resource='" + resource.getName() + '\'' +
+                ", slot=" + slot +
                 ", attendees=" + attendees +
                 ", status='" + status + '\'' +
                 '}';
