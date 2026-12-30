@@ -1,8 +1,12 @@
 package com.mohaned.reservehub.repository;
 
 import com.mohaned.reservehub.model.Booking;
-
-import java.util.*;
+import com.mohaned.reservehub.model.BookingStatus;
+import com.mohaned.reservehub.model.TimeSlot;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public final class BookingRepository extends InMemoryRepository<Booking, Long> {
     public BookingRepository() {
@@ -10,29 +14,41 @@ public final class BookingRepository extends InMemoryRepository<Booking, Long> {
     }
 
     public List<Booking> findByUserId(long userId) {
-        List<Booking> bookings = new ArrayList<>();
-        for (Booking booking : findAll()) {
-            if (booking.getUser().getId() == userId)
-                bookings.add(booking);
-        }
-        return List.copyOf(bookings);
+        return findAll().stream()
+                .filter(booking -> booking.getUser().getId() == userId)
+                .toList();
     }
 
     public Map<Long, List<Booking>> groupByUserId() {
-        Map<Long, List<Booking>> groups = new HashMap<>();
-        for (Booking booking : findAll()) {
-            Long id = booking.getUser().getId();
-            groups.computeIfAbsent(id, k -> new ArrayList<>()).add(booking);
-        }
-        return groups;
+        return Map.copyOf(findAll().stream()
+                .collect(Collectors.groupingBy(
+                        booking -> booking.getUser().getId(),
+                        Collectors.toUnmodifiableList()
+                )));
     }
 
-    public Map<String, Integer> countByStatus() {
-        Map<String, Integer> counts = new HashMap<>();
-        for (Booking booking : findAll()) {
-            String status = booking.getStatus();
-            counts.put(status, counts.getOrDefault(status, 0) + 1);
-        }
-        return counts;
+    public Map<BookingStatus, Long> countByStatus() {
+        return Map.copyOf(findAll().stream()
+                .collect(Collectors.groupingBy(
+                        Booking::getStatus,
+                        Collectors.counting()
+                )));
+    }
+
+    public long confirmedAttendees(long resourceId) {
+        return findAll().stream()
+                .filter(booking -> booking.getResource().getId() == resourceId)
+                .filter(booking -> booking.getStatus() == BookingStatus.CONFIRMED)
+                .mapToLong(Booking::getAttendees)
+                .sum();
+    }
+
+    // A read-only check. Atomic reservation enforcement comes later.
+    public boolean hasConflict(long resourceId, TimeSlot requested) {
+        Objects.requireNonNull(requested, "Requested time slot is required");
+        return findAll().stream()
+                .filter(booking -> booking.getResource().getId() == resourceId)
+                .filter(booking -> booking.getStatus().blocksSlot())
+                .anyMatch(booking -> booking.getSlot().overlaps(requested));
     }
 }
