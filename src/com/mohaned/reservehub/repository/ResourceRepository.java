@@ -1,8 +1,7 @@
 package com.mohaned.reservehub.repository;
 
+import com.mohaned.reservehub.exception.ResourceNotFoundException;
 import com.mohaned.reservehub.model.Resource;
-
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -12,25 +11,19 @@ public final class ResourceRepository extends InMemoryRepository<Resource, Long>
     }
 
     public List<Resource> findSuitable(int attendees) {
-        List<Resource> matches = new ArrayList<>();
-
-        if (attendees <= 0)
-            return List.of();
-
-        for (Resource resource : findAll()) {
-            if (resource.canAccommodate(attendees))
-                matches.add(resource);
-        }
-        matches.sort(Comparator.comparingInt(Resource::getCapacity).thenComparingLong(Resource::getId));
-        return List.copyOf(matches);
+        return findAll().stream()
+                .filter(resource -> resource.canAccommodate(attendees))
+                .sorted(Comparator.comparingInt(Resource::getCapacity).thenComparingLong(Resource::getId))
+                .toList();
     }
 
     public List<Resource> findByCategoryId(long categoryId) {
-        List<Resource> matches = new ArrayList<>();
-        for (Resource resource : findAll()){
-            if (resource.getCategory().getId() == categoryId)
-                matches.add(resource);
-        }
-        return List.copyOf(matches);
+        return findAll().stream()
+                .filter(resource -> resource.getCategory().getId() == categoryId)
+                .toList();
+    }
+
+    public Resource getRequired(long id) {
+        return findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
     }
 }

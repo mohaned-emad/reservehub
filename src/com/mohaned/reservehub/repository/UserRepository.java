@@ -12,14 +12,10 @@ public final class UserRepository extends InMemoryRepository<User, Long> {
     private final Map<String, Long> userIdByEmail = new HashMap<>();
 
     public Optional<User> findByEmail(String email) {
-        String key = Objects.requireNonNull(email).toLowerCase(Locale.ROOT).strip();
+        String key = Objects.requireNonNull(email).strip().toLowerCase(Locale.ROOT);
 
-        Long id = userIdByEmail.get(key);
-
-        if (id == null) {
-            return Optional.empty();
-        }
-        return findById(id);
+        return Optional.ofNullable(userIdByEmail.get(key))
+                .flatMap(this::findById);
     }
 
     @Override
@@ -61,13 +57,6 @@ public final class UserRepository extends InMemoryRepository<User, Long> {
     }
 
     public List<User> findAllActive() {
-        List<User> activeUsers = new ArrayList<>();
-
-        for (User user : findAll()){
-            if(user.isActive())
-                activeUsers.add(user);
-        }
-
-        return List.copyOf(activeUsers);
+        return findAll().stream().filter(User::isActive).toList();
     }
 }
