@@ -56,6 +56,15 @@ public final class UserRepository extends InMemoryRepository<User, Long> {
         return true;
     }
 
+    public List<String> findActiveEmails() {
+        return findAll().stream()
+                .filter(User::isActive)
+                .map(User::getEmail)
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
     public List<User> findAllActive() {
         return findAll().stream().filter(User::isActive).toList();
     }
