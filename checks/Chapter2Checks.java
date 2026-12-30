@@ -1,3 +1,4 @@
+import java.time.Instant;
 import com.mohaned.reservehub.model.*;
 import com.mohaned.reservehub.policy.BookingPolicy;
 import com.mohaned.reservehub.repository.*;
@@ -76,9 +77,12 @@ public class Chapter2Checks {
         big.activate();
 
         BookingRepository bookings = new BookingRepository();
-        Booking first = new Booking(1, mo, a, 5);
-        Booking second = new Booking(2, ali, a, 8);
-        Booking third = new Booking(3, mo, big, 10);
+        Instant start = Instant.parse("2030-01-15T08:00:00Z");
+        TimeSlot morning = new TimeSlot(start, start.plusSeconds(3600));
+        TimeSlot next = new TimeSlot(morning.end(), morning.end().plusSeconds(3600));
+        Booking first = new Booking(1, mo, a, 5, morning);
+        Booking second = new Booking(2, ali, a, 8, next);
+        Booking third = new Booking(3, mo, big, 10, next);
         bookings.save(first);
         bookings.save(second);
         bookings.save(third);
